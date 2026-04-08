@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iSTEAM PROJECT – Group Room</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Exo 2', sans-serif;
+  background: #07071a;
+  color: #e2e8f0;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ─── TOP BAR ─── */
+.topbar {
+  display: flex; align-items: center; gap: 14px;
+  padding: 10px 20px;
+  background: rgba(255,255,255,.04);
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  flex-shrink: 0;
+}
+.topbar-room {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1rem; font-weight: 700;
+  padding: 5px 14px; border-radius: 20px;
+  background: var(--room-color-bg);
+  color: var(--room-color);
+  border: 1px solid var(--room-color-border);
+}
+.topbar-user {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,.06); padding: 5px 14px; border-radius: 20px;
+  font-size: .88rem;
+}
+.live-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #10b981;
+  animation: livePulse 1.5s ease-in-out infinite;
+}
+@keyframes livePulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.4)} }
+.save-indicator {
+  margin-left: auto; font-size: .8rem; color: #4ade80;
+  display: flex; align-items: center; gap: 6px;
+  opacity: 0; transition: opacity .4s;
+}
+.save-indicator.show { opacity: 1; }
+.back-btn {
+  padding: 5px 14px; border-radius: 20px;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
+  color: #aaa; font-size: .82rem; cursor: pointer;
+  font-family: 'Exo 2', sans-serif; transition: background .2s;
+  text-decoration: none;
+}
+.back-btn:hover { background: rgba(255,255,255,.12); color: #fff; }
+
+/* ─── LAYOUT ─── */
+.main-layout {
+  display: flex; flex: 1; overflow: hidden;
+}
+
+/* ─── SIDEBAR ─── */
+.sidebar {
+  width: 220px; flex-shrink: 0;
+  background: rgba(255,255,255,.03);
+  border-right: 1px solid rgba(255,255,255,.07);
+  padding: 16px 12px;
+  overflow-y: auto;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.sidebar-title {
+  font-size: .72rem; color: #666; letter-spacing: 2px;
+  text-transform: uppercase; padding: 0 4px 4px;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+  margin-bottom: 4px;
+}
+.member-row {
+  display: flex; align-items: center; gap: 9px;
+  padding: 8px 10px; border-radius: 10px;
+  background: rgba(255,255,255,.04);
+  font-size: .8rem;
+  transition: background .2s;
+}
+.member-row:hover { background: rgba(255,255,255,.08); }
+.member-avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--room-gradient);
+  display: flex; align-items: center; justify-content: center;
+  font-size: .7rem; font-weight: 700; color: #000; flex-shrink: 0;
+}
+.member-info { flex: 1; min-width: 0; }
+.member-name { font-size: .78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.member-status-dot {
+  width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+}
+.status-active { background: #10b981; }
+.status-idle { background: #f59e0b; }
+.status-submitted { background: #a855f7; }
+.status-not_started { background: #4b5563; }
+.status-away { background: #f97316; }
+.status-left { background: #ef4444; }
+
+/* ─── CENTER ─── */
+.center-panel {
+  flex: 1; overflow-y: auto;
+  display: flex; flex-direction: column;
+}
+
+.tabs {
+  display: flex; gap: 0;
+  background: rgba(255,255,255,.03);
+  border-bottom: 1px solid rgba(255,255,255,.07);
+  padding: 0 20px; flex-shrink: 0;
+}
+.tab-btn {
+  padding: 12px 20px; cursor: pointer;
+  font-size: .88rem; font-family: 'Exo 2', sans-serif;
+  background: none; border: none; color: #666;
+  border-bottom: 2px solid transparent;
+  transition: color .2s, border-color .2s;
+}
+.tab-btn.active { color: var(--room-color); border-bottom-color: var(--room-color); }
+.tab-btn:hover { color: #ccc; }
+
+.tab-content { display: none; padding: 24px; flex: 1; }
+.tab-content.active { display: block; }
+
+/* ─── DOCUMENT ─── */
+.doc-section {
+  background: rgba(255,255,255,.04);
+  border-radius: 14px; padding: 20px 22px;
+  margin-bottom: 18px;
+  border: 1px solid rgba(255,255,255,.07);
+  transition: border-color .3s;
+}
+.doc-section:focus-within {
+  border-color: var(--room-color-border);
+  box-shadow: 0 0 0 1px var(--room-color-border);
+}
+.doc-section-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: .8rem; color: var(--room-color);
+  letter-spacing: 2px; margin-bottom: 14px;
+  text-transform: uppercase;
+}
+.doc-label {
+  font-size: .82rem; color: #888; margin-bottom: 6px;
+}
+.doc-textarea {
+  width: 100%;
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 8px; color: #e2e8f0;
+  padding: 12px 14px; font-family: 'Exo 2', sans-serif;
+  font-size: .92rem; resize: vertical; min-height: 90px;
+  outline: none; transition: border-color .2s;
+  line-height: 1.6;
+}
+.doc-textarea:focus {
+  border-color: var(--room-color-border);
+  background: rgba(255,255,255,.07);
+}
+.doc-textarea:disabled { opacity: .5; cursor: not-allowed; }
+
+/* rubric */
+.rubric-table { width:100%; border-collapse: collapse; font-size: .82rem; }
+.rubric-table th, .rubric-table td {
+  padding: 10px 12px; border: 1px solid rgba(255,255,255,.08);
+  vertical-align: top; text-align: left;
+}
+.rubric-table th {
+  background: rgba(255,255,255,.07); color: #aaa;
+  font-family: 'Orbitron', sans-serif; font-size: .7rem; letter-spacing: 1px;
+}
+.rubric-table td { color: #ccc; }
+
+/* ─── SUBMIT BTN ─── */
+.submit-wrap {
+  padding: 10px 24px 24px;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.submit-btn {
+  padding: 14px 60px;
+  background: linear-gradient(135deg, #10b981, #059669);
+  border: none; border-radius: 50px; color: #fff;
+  font-size: 1rem; font-weight: 700; font-family: 'Orbitron', sans-serif;
+  cursor: pointer; letter-spacing: 2px;
+  transition: transform .2s, box-shadow .2s;
+  box-shadow: 0 4px 20px rgba(16,185,129,.3);
+}
+.submit-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(16,185,129,.5); }
+.submit-btn:disabled {
+  background: #374151; color: #6b7280;
+  box-shadow: none; cursor: not-allowed; transform: none;
+}
+.submitted-badge {
+  display: none; padding: 10px 28px; border-radius: 30px;
+  background: rgba(168,85,247,.2); border: 1px solid rgba(168,85,247,.5);
+  color: #c084fc; font-weight: 700; font-size: .95rem;
+}
+
+/* ─── CHAT ─── */
+.chat-panel {
+  width: 260px; flex-shrink: 0;
+  border-left: 1px solid rgba(255,255,255,.07);
+  display: flex; flex-direction: column;
+  background: rgba(255,255,255,.02);
+}
+.chat-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+  font-size: .82rem; color: #aaa; letter-spacing: 1px;
+  text-transform: uppercase;
+  display: flex; align-items: center; gap: 8px;
+}
+.chat-messages {
+  flex: 1; overflow-y: auto; padding: 14px 12px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.chat-bubble {
+  max-width: 90%;
+  padding: 9px 12px; border-radius: 12px;
+  font-size: .82rem; line-height: 1.5;
+  animation: bubbleIn .2s ease;
+}
+@keyframes bubbleIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+.chat-bubble.mine {
+  align-self: flex-end;
+  background: var(--room-color-bg);
+  border: 1px solid var(--room-color-border);
+  border-bottom-right-radius: 3px;
+}
+.chat-bubble.theirs {
+  align-self: flex-start;
+  background: rgba(255,255,255,.06);
+  border-bottom-left-radius: 3px;
+}
+.chat-bubble .sender { font-size: .72rem; color: #888; margin-bottom: 3px; }
+.chat-bubble.mine .sender { color: var(--room-color); }
+.chat-input-row {
+  display: flex; gap: 8px; padding: 10px 12px;
+  border-top: 1px solid rgba(255,255,255,.07);
+}
+.chat-input {
+  flex: 1; background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.12); border-radius: 20px;
+  padding: 8px 14px; color: #fff; font-size: .82rem;
+  font-family: 'Exo 2', sans-serif; outline: none;
+  transition: border-color .2s;
+}
+.chat-input:focus { border-color: var(--room-color-border); }
+.chat-send {
+  padding: 8px 14px; border-radius: 20px;
+  background: var(--room-gradient);
+  border: none; color: #000; font-weight: 700;
+  cursor: pointer; font-size: .85rem;
+  transition: opacity .2s;
+}
+.chat-send:hover { opacity: .8; }
+
+/* ─── MODAL ─── */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.7); backdrop-filter: blur(6px);
+  z-index: 1000; align-items: center; justify-content: center;
+}
+.modal-overlay.show { display: flex; }
+.modal-box {
+  background: #111827; border-radius: 20px;
+  padding: 36px; max-width: 420px; width: 90%;
+  border: 1px solid rgba(255,255,255,.12);
+  text-align: center;
+  animation: modalPop .3s ease;
+}
+@keyframes modalPop { from{opacity:0;transform:scale(.85)} to{opacity:1;transform:scale(1)} }
+.modal-icon { font-size: 3.5rem; margin-bottom: 14px; }
+.modal-title {
+  font-family: 'Orbitron', sans-serif; font-size: 1.2rem;
+  color: #10b981; margin-bottom: 10px;
+}
+.modal-text { color: #9ca3af; margin-bottom: 24px; line-height: 1.6; }
+.modal-btns { display: flex; gap: 12px; justify-content: center; }
+.modal-confirm {
+  padding: 11px 32px; border-radius: 30px;
+  background: linear-gradient(135deg, #10b981, #059669);
+  border: none; color: #fff; font-weight: 700; cursor: pointer;
+  font-family: 'Exo 2', sans-serif; font-size: .95rem;
+}
+.modal-cancel {
+  padding: 11px 32px; border-radius: 30px;
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.15);
+  color: #aaa; cursor: pointer; font-family: 'Exo 2', sans-serif;
+}
+
+/* ─── CONFETTI ─── */
+.confetti-piece {
+  position: fixed; top: -20px; pointer-events: none; z-index: 9999;
+  animation: confettiFall 2.5s ease forwards;
+}
+@keyframes confettiFall {
+  0% { opacity:1; transform:translateY(0) rotate(0deg); }
+  100% { opacity:0; transform:translateY(100vh) rotate(720deg); }
+}
+
+/* ─── TYPING INDICATOR ─── */
+.typing-indicator {
+  font-size: .72rem; color: var(--room-color);
+  padding: 4px 10px; background: rgba(255,255,255,.04);
+  border-radius: 12px; margin-top: 4px; display: inline-block;
+  animation: typingPulse 1.5s ease infinite;
+}
+@keyframes typingPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+/* ─── EDIT MODE NOTICE ─── */
+.edit-mode-banner {
+  background: linear-gradient(135deg, rgba(16,185,129,.15), rgba(16,185,129,.08));
+  border: 1px solid rgba(16,185,129,.3);
+  padding: 10px 20px;
+  text-align: center;
+  color: #10b981;
+  font-size: .85rem;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.edit-mode-banner.show { display: flex; }
+.edit-mode-toggle-btn {
+  padding: 6px 16px; border-radius: 20px;
+  background: rgba(16,185,129,.2);
+  border: 1px solid rgba(16,185,129,.4);
+  color: #10b981; cursor: pointer;
+  font-size: .8rem; font-family: 'Exo 2', sans-serif;
+  transition: background .2s;
+}
+.edit-mode-toggle-btn:hover {
+  background: rgba(16,185,129,.3);
+}
+
+/* ─── VIEW ONLY BANNER ─── */
+.view-only-banner {
+  background: linear-gradient(135deg, rgba(245,158,11,.2), rgba(245,158,11,.1));
+  border: 1px solid rgba(245,158,11,.4);
+  border-left: 4px solid #f59e0b;
+  padding: 12px 20px;
+  text-align: center;
+  color: #f59e0b;
+  font-size: .88rem;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-weight: 600;
+}
+.view-only-banner.show { display: flex; }
+.view-only-icon { font-size: 1.2rem; }
+
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,.15); border-radius: 3px; }
+
+@media(max-width:700px) {
+  .sidebar { display: none; }
+  .chat-panel { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- Top Bar -->
+<div class="topbar">
+  <a href="index.html" class="back-btn">← Back</a>
+  <div class="topbar-room" id="roomBadge">Room ?</div>
+  <div class="topbar-user">
+    <div class="live-dot"></div>
+    <span id="userNameBadge">Student</span>
+  </div>
+  <div class="save-indicator" id="saveInd">✓ Saved</div>
+</div>
+
+<div class="main-layout">
+  <!-- Sidebar: Team -->
+  <div class="sidebar">
+    <div class="sidebar-title">👥 Team</div>
+    <div id="teamList"></div>
+  </div>
+
+  <!-- Center: Work Area -->
+  <div class="center-panel">
+    <!-- View Only Banner (for anonymous users) -->
+    <div class="view-only-banner" id="viewOnlyBanner">
+      <span class="view-only-icon">👁️</span>
+      <span>VIEW ONLY MODE - You are viewing as a guest. Enter with your name to edit, chat, and submit.</span>
+      <a href="index.html" class="edit-mode-toggle-btn" style="text-decoration:none; color:#10b981">Go Back & Enter</a>
+    </div>
+    
+    <!-- Edit Mode Banner -->
+    <div class="edit-mode-banner" id="editModeBanner">
+      <span>📝 Project submitted! Document is locked.</span>
+      <button class="edit-mode-toggle-btn" onclick="toggleEditMode()">Enable Edit Mode</button>
+    </div>
+    
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('part1',this)">Part 1</button>
+      <button class="tab-btn" onclick="switchTab('part2',this)">Part 2</button>
+      <button class="tab-btn" onclick="switchTab('part3',this)">Part 3</button>
+      <button class="tab-btn" onclick="switchTab('part4',this)">Part 4</button>
+      <button class="tab-btn" onclick="switchTab('rubric',this)">📋 Rubric</button>
+    </div>
+
+    <!-- Part 1 -->
+    <div class="tab-content active" id="tab-part1">
+      <div class="doc-section">
+        <div class="doc-section-title">🔍 Part 1 – Identify the Problem &amp; Describe Solution</div>
+        <div class="doc-label">What is the sustainability problem you are addressing?</div>
+        <textarea class="doc-textarea" id="f-part1_problem" placeholder="Describe the problem clearly…" rows="4"></textarea>
+        <div id="typing-part1_problem" class="typing-indicator" style="display:none"></div>
+        <div class="doc-label" style="margin-top:14px">Describe your proposed solution:</div>
+        <textarea class="doc-textarea" id="f-part1_solution" placeholder="How does technology help solve this?" rows="4"></textarea>
+        <div id="typing-part1_solution" class="typing-indicator" style="display:none"></div>
+      </div>
+    </div>
+
+    <!-- Part 2 -->
+    <div class="tab-content" id="tab-part2">
+      <div class="doc-section">
+        <div class="doc-section-title">📊 Part 2 – Create your Dataset (Spreadsheet)</div>
+        <div class="doc-label">Describe the data you will collect and how it is structured:</div>
+        <textarea class="doc-textarea" id="f-part2_dataset" placeholder="Column names, data types, number of rows, how you gathered it…" rows="8"></textarea>
+        <div id="typing-part2_dataset" class="typing-indicator" style="display:none"></div>
+      </div>
+    </div>
+
+    <!-- Part 3 -->
+    <div class="tab-content" id="tab-part3">
+      <div class="doc-section">
+        <div class="doc-section-title">🐍 Part 3 – Train Your Data (Python / Google Colab)</div>
+        <div class="doc-label">Describe your Python model and training process:</div>
+        <textarea class="doc-textarea" id="f-part3_training" placeholder="Which model did you use? How did you load the dataset? What outputs did you get?" rows="8"></textarea>
+        <div id="typing-part3_training" class="typing-indicator" style="display:none"></div>
+      </div>
+    </div>
+
+    <!-- Part 4 -->
+    <div class="tab-content" id="tab-part4">
+      <div class="doc-section">
+        <div class="doc-section-title">🎤 Part 4 – Presentation Notes</div>
+        <div class="doc-label">Key points for your presentation:</div>
+        <textarea class="doc-textarea" id="f-part4_presentation" placeholder="Describe your solution clearly, show outputs, predictions, and graphs…" rows="8"></textarea>
+        <div id="typing-part4_presentation" class="typing-indicator" style="display:none"></div>
+      </div>
+    </div>
+
+    <!-- Rubric -->
+    <div class="tab-content" id="tab-rubric">
+      <div class="doc-section">
+        <div class="doc-section-title">📋 Assessment Rubric</div>
+        <table class="rubric-table">
+          <thead>
+            <tr><th>Criteria</th><th>✅ Excellent</th><th>⚠️ Needs Improvement</th><th>❌ Below Expectations</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Dataset Quality</strong></td>
+              <td>Complete, well-organized, clearly labeled, enough accurate data.</td>
+              <td>Partially complete or missing labels / limited data.</td>
+              <td>Incomplete, disorganized, or incorrect.</td>
+            </tr>
+            <tr>
+              <td><strong>2. Python Model / Code</strong></td>
+              <td>Code runs with correct outputs. Student understands and can explain it.</td>
+              <td>Code runs with errors, or student unsure how it works.</td>
+              <td>Code is missing or does not run.</td>
+            </tr>
+            <tr>
+              <td><strong>3. Creativity &amp; Problem-Solving</strong></td>
+              <td>Original, thoughtful, clearly connected to sustainability.</td>
+              <td>Basic, somewhat repetitive, or not fully connected.</td>
+              <td>Unclear, copied, or unrelated.</td>
+            </tr>
+            <tr>
+              <td><strong>4. Presentation</strong></td>
+              <td>Clear, confident, well-structured slides.</td>
+              <td>Understandable but lacks clarity or smooth organization.</td>
+              <td>Incomplete, unclear, or not delivered.</td>
+            </tr>
+            <tr>
+              <td><strong>5. Teamwork &amp; Time Management</strong></td>
+              <td>Efficient, shared responsibilities, met deadlines.</td>
+              <td>Some time wasted or uneven responsibilities.</td>
+              <td>Off-task, disorganized, or incomplete.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Submit -->
+    <div class="submit-wrap">
+      <button class="submit-btn" id="submitBtn" onclick="openSubmitModal()">🚀 Submit Project</button>
+      <div class="submitted-badge" id="submittedBadge">
+        <div>✅ Project Submitted Successfully!</div>
+        <div id="submittedByText" style="font-size:.8rem;opacity:.8;margin-top:4px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat Panel -->
+  <div class="chat-panel">
+    <div class="chat-header">💬 Group Chat</div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-input-row">
+      <input type="text" class="chat-input" id="chatInput" placeholder="Message your team…" maxlength="200">
+      <button class="chat-send" onclick="sendMessage()">→</button>
+    </div>
+  </div>
+</div>
+
+<!-- Submit Modal -->
+<div class="modal-overlay" id="submitModal">
+  <div class="modal-box">
+    <div class="modal-icon">🚀</div>
+    <div class="modal-title">Submit Project?</div>
+    <div class="modal-text">
+      Once submitted, the document will be locked and your teacher will be notified.<br><br>
+      Make sure your whole team is happy with the work before submitting!
+    </div>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-confirm" onclick="submitProject()">Yes, Submit!</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── ROOM DATA ───
+const ROOMS = {
+  G1: { name:"Room 1", color:"#00f5ff", colorBg:"rgba(0,245,255,.12)", colorBorder:"rgba(0,245,255,.35)", gradient:"linear-gradient(135deg,#00f5ff,#0099cc)", members:["Budoor","Hala","Mahra"] },
+  G2: { name:"Room 2", color:"#a855f7", colorBg:"rgba(168,85,247,.12)", colorBorder:"rgba(168,85,247,.35)", gradient:"linear-gradient(135deg,#a855f7,#7c3aed)", members:["Sirine","Shaikha"] },
+  G3: { name:"Room 3", color:"#f59e0b", colorBg:"rgba(245,158,11,.12)", colorBorder:"rgba(245,158,11,.35)", gradient:"linear-gradient(135deg,#f59e0b,#d97706)", members:["Reem","Maitha"] }
+};
+
+const params = new URLSearchParams(window.location.search);
+const roomKey = params.get('room') || 'G1';
+const myName = decodeURIComponent(params.get('name') || '');
+const room = ROOMS[roomKey] || ROOMS.G1;
+const docId = 'isteam_doc_' + roomKey;
+const sessKey = 'isteam_sess_' + roomKey;
+
+// Apply room theme
+document.documentElement.style.setProperty('--room-color', room.color);
+document.documentElement.style.setProperty('--room-color-bg', room.colorBg);
+document.documentElement.style.setProperty('--room-color-border', room.colorBorder);
+document.documentElement.style.setProperty('--room-gradient', room.gradient);
+document.title = `iSTEAM – ${room.name}`;
+
+// Update UI
+document.getElementById('roomBadge').textContent = room.name;
+document.getElementById('userNameBadge').textContent = myName || 'Viewing';
+
+// ─── AUDIO ───
+let audioCtx;
+function getAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  return audioCtx;
+}
+function playTone(freq, dur=.12, type='sine', vol=.25) {
+  try {
+    const ctx = getAudio();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.type=type; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime+dur);
+    o.start(); o.stop(ctx.currentTime+dur);
+  } catch(e){}
+}
+function playSave() { playTone(880,.08,'sine',.15); setTimeout(()=>playTone(1100,.08,'sine',.12),90); }
+function playSend() { playTone(660,.1,'sine',.2); }
+function playNew() { playTone(520,.15,'sine',.2); setTimeout(()=>playTone(780,.15,'sine',.15),100); }
+function playSubmit() {
+  [523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>playTone(f,.2,'sine',.3),i*80));
+}
+
+// ─── REGISTER SESSION ───
+async function registerSession() {
+  if (!myName) return;
+  try {
+    // Always create a fresh session record on entry
+    // First try to find existing by name
+    const res = await fetch(`tables/room_sessions?limit=200`);
+    const data = await res.json();
+    const allSess = data.data || [];
+    const existing = allSess.find(s => s.student_name === myName && s.room_id === roomKey);
+    if (existing) {
+      const r2 = await fetch(`tables/room_sessions/${existing.id}`, {
+        method:'PATCH', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ 
+          status:'active', 
+          last_active: Date.now(),
+          tab_visible: true,
+          currently_editing: null
+        })
+      });
+      const updated = await r2.json();
+      localStorage.setItem(sessKey+'_id', updated.id || existing.id);
+    } else {
+      const r = await fetch('tables/room_sessions', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ 
+          room_id:roomKey, 
+          student_name:myName, 
+          status:'active', 
+          joined_at:Date.now(), 
+          last_active:Date.now(),
+          tab_visible: true,
+          currently_editing: null
+        })
+      });
+      const created = await r.json();
+      localStorage.setItem(sessKey+'_id', created.id);
+    }
+    console.log('Session registered for', myName, 'in', roomKey);
+  } catch(e){ console.log('Session error', e); }
+}
+
+async function updateStatus(status, extraData = {}) {
+  const id = localStorage.getItem(sessKey+'_id');
+  if (!id || !myName) return;
+  try {
+    await fetch(`tables/room_sessions/${id}`, {
+      method:'PATCH', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ 
+        status, 
+        last_active: Date.now(), 
+        student_name: myName, 
+        room_id: roomKey,
+        ...extraData
+      })
+    });
+  } catch(e){ console.log('updateStatus error', e); }
+}
+
+// ─── TAB VISIBILITY TRACKING ───
+document.addEventListener('visibilitychange', async () => {
+  const id = localStorage.getItem(sessKey+'_id');
+  if (!id || !myName) return;
+  
+  const isVisible = !document.hidden;
+  try {
+    await fetch(`tables/room_sessions/${id}`, {
+      method:'PATCH', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ 
+        tab_visible: isVisible,
+        status: isVisible ? 'active' : 'away',
+        last_active: Date.now()
+      })
+    });
+  } catch(e){}
+});
+
+// Detect when user leaves the page (close tab or navigate away)
+window.addEventListener('beforeunload', async () => {
+  const id = localStorage.getItem(sessKey+'_id');
+  if (!id || !myName) return;
+  
+  try {
+    // Use sendBeacon for reliable sending during page unload
+    const data = JSON.stringify({ 
+      status: 'left',
+      tab_visible: false,
+      last_active: Date.now()
+    });
+    navigator.sendBeacon(`tables/room_sessions/${id}`, data);
+  } catch(e){}
+});
+
+// ─── LOAD/SAVE DOCUMENT ───
+let docRecordId = null;
+let saveTimeout = null;
+let isSubmitted = false;
+let lastDocUpdate = 0; // Track last update timestamp
+let isLocalEdit = false; // Flag to prevent reload during local editing
+let editModeEnabled = false; // Whether edit mode is active after submission
+
+const fields = ['part1_problem','part1_solution','part2_dataset','part3_training','part4_presentation'];
+
+async function loadDocument(forceReload = false) {
+  try {
+    const res = await fetch(`tables/room_documents?search=${roomKey}`);
+    const data = await res.json();
+    const rec = data.data && data.data.find(d => d.room_id === roomKey);
+    if (rec) {
+      docRecordId = rec.id;
+      const serverUpdateTime = rec.updated_at || 0;
+      
+      // Only update fields if server has newer data OR this is initial load OR forced reload
+      if (!lastDocUpdate || serverUpdateTime > lastDocUpdate || forceReload) {
+        // Don't overwrite if user is currently typing (within 3 seconds of last local edit)
+        if (!isLocalEdit || forceReload) {
+          fields.forEach(f => {
+            const el = document.getElementById('f-'+f);
+            // Only update if element is not currently focused (user not typing in it)
+            if (el && rec[f] !== undefined) {
+              if (document.activeElement !== el || forceReload) {
+                el.value = rec[f] || '';
+              }
+            }
+          });
+        }
+        lastDocUpdate = serverUpdateTime;
+      }
+      
+      // Check edit mode status
+      editModeEnabled = rec.edit_mode_enabled || false;
+      
+      // Always check submission status
+      if (rec.submitted && !isSubmitted) {
+        isSubmitted = true;
+        
+        // Show who submitted
+        if (rec.submitted_by) {
+          const firstName = rec.submitted_by.split(' ')[0];
+          document.getElementById('submittedByText').textContent = `Submitted by ${firstName}`;
+        }
+        
+        // Lock or show edit mode banner
+        if (editModeEnabled) {
+          unlockForEditMode();
+        } else {
+          lockDocument();
+          showEditModeBanner();
+        }
+      }
+    }
+  } catch(e){ console.log('Load error', e); }
+}
+
+async function saveDocument() {
+  const payload = {};
+  payload.room_id = roomKey;
+  fields.forEach(f => {
+    const el = document.getElementById('f-'+f);
+    if (el) payload[f] = el.value;
+  });
+  
+  // Mark that we're making a local edit
+  isLocalEdit = true;
+  
+  try {
+    let r;
+    if (docRecordId) {
+      r = await fetch(`tables/room_documents/${docRecordId}`, {
+        method:'PATCH', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify(payload)
+      });
+    } else {
+      r = await fetch('tables/room_documents', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify(payload)
+      });
+      const created = await r.json();
+      docRecordId = created.id;
+    }
+    
+    // Update last doc update time after successful save
+    const result = await r.json();
+    if (result.updated_at) {
+      lastDocUpdate = result.updated_at;
+    }
+    
+    playSave();
+    const ind = document.getElementById('saveInd');
+    ind.classList.add('show');
+    setTimeout(()=>ind.classList.remove('show'), 2000);
+    
+    // Clear local edit flag after 3 seconds
+    setTimeout(() => { isLocalEdit = false; }, 3000);
+  } catch(e){
+    isLocalEdit = false;
+  }
+}
+
+function scheduleSave() {
+  clearTimeout(saveTimeout);
+  isLocalEdit = true; // Mark that user is actively editing
+  saveTimeout = setTimeout(saveDocument, 1500);
+}
+
+// ─── TYPING INDICATOR TRACKING ───
+let typingTimeouts = {};
+
+async function updateTypingStatus(fieldName) {
+  const id = localStorage.getItem(sessKey+'_id');
+  if (!id || !myName) return;
+  
+  try {
+    await fetch(`tables/room_sessions/${id}`, {
+      method:'PATCH', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ 
+        currently_editing: fieldName,
+        last_active: Date.now()
+      })
+    });
+  } catch(e){}
+}
+
+async function clearTypingStatus() {
+  const id = localStorage.getItem(sessKey+'_id');
+  if (!id || !myName) return;
+  
+  try {
+    await fetch(`tables/room_sessions/${id}`, {
+      method:'PATCH', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ 
+        currently_editing: null,
+        last_active: Date.now()
+      })
+    });
+  } catch(e){}
+}
+
+fields.forEach(f => {
+  const el = document.getElementById('f-'+f);
+  if (el) {
+    // Handle input - schedule save and update typing status
+    el.addEventListener('input', () => {
+      scheduleSave();
+      
+      // Update typing status
+      updateTypingStatus(f);
+      
+      // Clear typing status after 3 seconds of no typing
+      clearTimeout(typingTimeouts[f]);
+      typingTimeouts[f] = setTimeout(() => {
+        clearTypingStatus();
+      }, 3000);
+    });
+    
+    // Clear local edit flag when user stops typing for 5 seconds
+    el.addEventListener('blur', () => {
+      clearTypingStatus();
+      setTimeout(() => { isLocalEdit = false; }, 5000);
+    });
+    
+    // Clear typing status when focus leaves the field
+    el.addEventListener('blur', () => {
+      clearTimeout(typingTimeouts[f]);
+      clearTypingStatus();
+    });
+  }
+});
+
+function lockDocument() {
+  isSubmitted = true;
+  fields.forEach(f => {
+    const el = document.getElementById('f-'+f);
+    if (el) el.disabled = true;
+  });
+  document.getElementById('submitBtn').style.display = 'none';
+  document.getElementById('submittedBadge').style.display = 'block';
+}
+
+function unlockForEditMode() {
+  fields.forEach(f => {
+    const el = document.getElementById('f-'+f);
+    if (el) el.disabled = false;
+  });
+  document.getElementById('editModeBanner').classList.remove('show');
+  // Keep the submit button hidden, but allow editing
+}
+
+function showEditModeBanner() {
+  document.getElementById('editModeBanner').classList.add('show');
+}
+
+async function toggleEditMode() {
+  // Block anonymous users
+  if (!myName) {
+    alert('❌ View Only Mode\n\nYou must enter the room with your name to enable Edit Mode.\n\nPlease go back and enter with your name.');
+    return;
+  }
+  
+  if (!docRecordId) return;
+  
+  editModeEnabled = true;
+  try {
+    await fetch(`tables/room_documents/${docRecordId}`, {
+      method:'PATCH', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ 
+        edit_mode_enabled: true,
+        edit_mode_enabled_by: myName
+      })
+    });
+    unlockForEditMode();
+  } catch(e){
+    console.log('toggleEditMode error', e);
+  }
+}
+
+// ─── TEAM ROSTER ───
+let currentlyTyping = {}; // Track who is typing what
+
+async function loadTeam() {
+  const list = document.getElementById('teamList');
+  try {
+    // Fetch ALL sessions, then filter client-side for accuracy
+    const res = await fetch(`tables/room_sessions?limit=200`);
+    const data = await res.json();
+    const allSessions = data.data || [];
+    const sessions = allSessions.filter(s => s.room_id === roomKey);
+
+    // Check if doc submitted
+    const docRes = await fetch(`tables/room_documents?limit=50`);
+    const docData = await docRes.json();
+    const doc = (docData.data||[]).find(d => d.room_id === roomKey);
+    const groupSubmitted = doc && doc.submitted;
+
+    // Update typing indicators
+    currentlyTyping = {};
+    sessions.forEach(s => {
+      if (s.currently_editing && s.student_name !== myName) {
+        currentlyTyping[s.currently_editing] = s.student_name;
+      }
+    });
+
+    // Update typing indicator displays
+    fields.forEach(f => {
+      const indicator = document.getElementById(`typing-${f}`);
+      if (indicator) {
+        if (currentlyTyping[f]) {
+          const firstName = currentlyTyping[f].split(' ')[0];
+          indicator.textContent = `✍️ ${firstName} is typing...`;
+          indicator.style.display = 'inline-block';
+        } else {
+          indicator.style.display = 'none';
+        }
+      }
+    });
+
+    list.innerHTML = '';
+    room.members.forEach(name => {
+      const sess = sessions.find(s => s.student_name === name);
+      let status = sess ? sess.status : 'not_started';
+      if (groupSubmitted && status !== 'left') status = 'submitted';
+      
+      const initials = name.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+      let statusLabel = status === 'not_started' ? 'not started' : status;
+      
+      // Map status to color and display text
+      const statusMap = {
+        'active': { color: '#10b981', label: 'active' },
+        'idle': { color: '#f59e0b', label: 'idle' },
+        'submitted': { color: '#a855f7', label: 'submitted' },
+        'away': { color: '#f97316', label: 'away (different tab)' },
+        'left': { color: '#ef4444', label: 'left room' },
+        'not_started': { color: '#4b5563', label: 'not started' }
+      };
+      
+      const statusInfo = statusMap[status] || statusMap['not_started'];
+      const statusColor = statusInfo.color;
+      statusLabel = statusInfo.label;
+      
+      const div = document.createElement('div');
+      div.className = 'member-row';
+      div.id = 'member-' + name.replace(/\s+/g,'-');
+      div.innerHTML = `
+        <div class="member-avatar" style="background:${statusColor}22;color:${statusColor};border:1.5px solid ${statusColor}55">${initials}</div>
+        <div class="member-info">
+          <div class="member-name" title="${name}">${name.split(' ')[0]}</div>
+          <div style="font-size:.7rem;color:${statusColor}">${statusLabel}</div>
+        </div>
+        <div class="member-status-dot status-${status}" style="background:${statusColor}"></div>`;
+      list.appendChild(div);
+    });
+  } catch(e) {
+    console.log('loadTeam error', e);
+    list.innerHTML = '';
+    room.members.forEach(name => {
+      const div = document.createElement('div');
+      div.className = 'member-row';
+      const initials = name.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+      div.innerHTML = `
+        <div class="member-avatar">${initials}</div>
+        <div class="member-info"><div class="member-name">${name.split(' ')[0]}</div><div style="font-size:.7rem;color:#666">not started</div></div>
+        <div class="member-status-dot status-not_started"></div>`;
+      list.appendChild(div);
+    });
+  }
+}
+
+// ─── CHAT ───
+let lastChatIds = new Set();
+
+async function loadChat() {
+  try {
+    // Fetch all chat messages, filter by room client-side for reliability
+    const res = await fetch(`tables/room_chat?limit=200`);
+    const data = await res.json();
+    const allMsgs = data.data || [];
+    // Sort by created_at ascending
+    const msgs = allMsgs
+      .filter(m => m.room_id === roomKey)
+      .sort((a,b) => (a.created_at||0) - (b.created_at||0));
+
+    const newIds = new Set(msgs.map(m=>m.id));
+    const hasNew = msgs.some(m => !lastChatIds.has(m.id));
+
+    if (hasNew) {
+      const container = document.getElementById('chatMessages');
+      // Only add new bubbles, don't rebuild all
+      const existingIds = new Set([...container.querySelectorAll('[data-id]')].map(el=>el.dataset.id));
+      msgs.forEach(m => {
+        if (!existingIds.has(m.id)) {
+          const isMe = m.student_name === myName;
+          const div = document.createElement('div');
+          div.className = 'chat-bubble ' + (isMe ? 'mine' : 'theirs');
+          div.dataset.id = m.id;
+          const timeStr = m.created_at ? new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}) : '';
+          div.innerHTML = `<div class="sender">${escapeHtml(m.student_name.split(' ')[0])} <span style="opacity:.4;font-size:.68rem">${timeStr}</span></div><div>${escapeHtml(m.message)}</div>`;
+          container.appendChild(div);
+        }
+      });
+      container.scrollTop = container.scrollHeight;
+      // Only play sound if not the first load and there are genuinely new messages
+      if (lastChatIds.size > 0) playNew();
+      lastChatIds = newIds;
+    }
+  } catch(e){ console.log('loadChat error', e); }
+}
+
+async function sendMessage() {
+  // Block anonymous users
+  if (!myName) {
+    alert('❌ View Only Mode\n\nYou must enter the room with your name to send messages.\n\nPlease go back and enter with your name.');
+    return;
+  }
+  
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) {
+    return;
+  }
+  
+  input.value = '';
+  playSend();
+  try {
+    const r = await fetch('tables/room_chat', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ room_id:roomKey, student_name:myName, message:text, sent_at:Date.now() })
+    });
+    const newMsg = await r.json();
+    // Immediately add to chat without waiting for poll
+    const container = document.getElementById('chatMessages');
+    if (newMsg && newMsg.id && !container.querySelector(`[data-id="${newMsg.id}"]`)) {
+      const div = document.createElement('div');
+      div.className = 'chat-bubble mine';
+      div.dataset.id = newMsg.id;
+      const timeStr = new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+      div.innerHTML = `<div class="sender">${escapeHtml(myName.split(' ')[0])} <span style="opacity:.4;font-size:.68rem">${timeStr}</span></div><div>${escapeHtml(text)}</div>`;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+      lastChatIds.add(newMsg.id);
+    }
+    // Also refresh to get others' messages
+    setTimeout(loadChat, 300);
+  } catch(e){ console.log('sendMessage error', e); }
+}
+
+document.getElementById('chatInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') sendMessage();
+});
+
+function escapeHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ─── TABS ───
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+  playTone(500,.08,'sine',.15);
+}
+
+// ─── SUBMIT ───
+function openSubmitModal() {
+  // Block anonymous users
+  if (!myName) {
+    alert('❌ View Only Mode\n\nYou must enter the room with your name to submit the project.\n\nPlease go back and enter with your name.');
+    return;
+  }
+  
+  if (isSubmitted) return;
+  document.getElementById('submitModal').classList.add('show');
+}
+function closeModal() {
+  document.getElementById('submitModal').classList.remove('show');
+}
+async function submitProject() {
+  closeModal();
+  playSubmit();
+  burst();
+  await saveDocument();
+  try {
+    if (docRecordId) {
+      await fetch(`tables/room_documents/${docRecordId}`, {
+        method:'PATCH', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ 
+          submitted: true, 
+          submitted_at: Date.now(),
+          submitted_by: myName,
+          edit_mode_enabled: false
+        })
+      });
+    }
+    
+    // Show who submitted in the badge
+    const firstName = myName.split(' ')[0];
+    document.getElementById('submittedByText').textContent = `Submitted by ${firstName}`;
+    
+    await updateStatus('submitted');
+  } catch(e){}
+  
+  lockDocument();
+  showEditModeBanner();
+}
+
+// ─── CONFETTI ───
+function burst() {
+  const colors=['#00f5ff','#a855f7','#f59e0b','#10b981','#f43f5e','#fff'];
+  for(let i=0;i<60;i++){
+    const el=document.createElement('div');
+    el.className='confetti-piece';
+    el.style.cssText=`left:${Math.random()*100}vw;background:${colors[Math.floor(Math.random()*colors.length)]};border-radius:${Math.random()>.5?'50%':'3px'};width:${6+Math.random()*10}px;height:${6+Math.random()*10}px;animation-duration:${1.5+Math.random()*2}s;animation-delay:${Math.random()*.5}s;`;
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),4000);
+  }
+}
+
+// ─── IDLE DETECTION ───
+let idleTimer;
+function resetIdle() {
+  clearTimeout(idleTimer);
+  if (!isSubmitted) {
+    updateStatus('active');
+    idleTimer = setTimeout(()=>updateStatus('idle'), 120000);
+  }
+}
+['mousemove','keydown','click','scroll'].forEach(e=>document.addEventListener(e,resetIdle));
+
+// ─── PERIODIC REFRESH ───
+// Refresh team roster and chat every 3 seconds
+setInterval(() => { loadTeam(); loadChat(); }, 3000);
+
+// Reload document every 4 seconds to see updates from other students
+// Also check for submission status changes
+setInterval(() => { 
+  loadDocument(); // This will handle submission status and respect isLocalEdit flag
+}, 4000);
+
+// Keep session active
+setInterval(() => { if (!isSubmitted && myName) updateStatus('active'); }, 20000);
+
+// ─── READ-ONLY MODE FOR ANONYMOUS ───
+function setReadOnlyMode() {
+  // Show view-only banner
+  document.getElementById('viewOnlyBanner').classList.add('show');
+  
+  // Disable all text fields
+  fields.forEach(f => {
+    const el = document.getElementById('f-'+f);
+    if (el) {
+      el.disabled = true;
+      el.placeholder = 'View only - Please enter with your name to edit';
+      el.style.cursor = 'not-allowed';
+      el.style.opacity = '0.7';
+    }
+  });
+  
+  // Disable chat input
+  const chatInput = document.getElementById('chatInput');
+  if (chatInput) {
+    chatInput.disabled = true;
+    chatInput.placeholder = 'View only - Enter with your name to chat';
+    chatInput.style.cursor = 'not-allowed';
+  }
+  
+  // Disable chat send button
+  const chatSend = document.querySelector('.chat-send');
+  if (chatSend) {
+    chatSend.disabled = true;
+    chatSend.style.opacity = '0.3';
+    chatSend.style.cursor = 'not-allowed';
+  }
+  
+  // Hide submit button
+  const submitBtn = document.getElementById('submitBtn');
+  if (submitBtn) {
+    submitBtn.style.display = 'none';
+  }
+  
+  // Update user badge
+  const userBadge = document.getElementById('userNameBadge');
+  if (userBadge) {
+    userBadge.innerHTML = 'Viewing (Read-Only) 👁️';
+    userBadge.style.color = '#f59e0b';
+  }
+  
+  // Change live dot color to orange
+  const liveDot = document.querySelector('.live-dot');
+  if (liveDot) {
+    liveDot.style.background = '#f59e0b';
+  }
+}
+
+// ─── INIT ───
+(async () => {
+  if (myName) {
+    await registerSession();
+  } else {
+    // Anonymous user - set read-only mode
+    setReadOnlyMode();
+  }
+  await loadDocument();
+  await loadTeam();
+  await loadChat();
+  if (myName) resetIdle();
+})();
+</script>
+</body>
+</html>

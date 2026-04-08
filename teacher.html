@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iSTEAM PROJECT – Teacher Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family:'Exo 2',sans-serif;
+  background:#07071a; color:#e2e8f0;
+  min-height:100vh;
+}
+.topbar {
+  display:flex; align-items:center; gap:14px;
+  padding:14px 28px;
+  background:#0a0e27;
+  border-bottom:1px solid rgba(0,245,255,.2);
+}
+.topbar-icon {
+  font-size:1.5rem;
+  display:flex; align-items:center; justify-content:center;
+  width:40px; height:40px;
+  background:linear-gradient(135deg,#00f5ff,#0099cc);
+  border-radius:8px;
+}
+.topbar-title {
+  font-family:'Orbitron',sans-serif; 
+  font-size:1.2rem;
+  font-weight:700;
+  letter-spacing:3px;
+  color:#00d4ff;
+  text-shadow:0 0 10px rgba(0,212,255,.5);
+}
+.refresh-info { font-size:.78rem; color:#555; }
+.live-dot { width:10px; height:10px; border-radius:50%; background:#10b981; animation:livePulse 1.5s infinite; margin-left:auto; }
+@keyframes livePulse{0%,100%{opacity:1}50%{opacity:.4}}
+.back-btn {
+  padding:5px 14px; border-radius:20px;
+  background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12);
+  color:#aaa; font-size:.82rem; cursor:pointer;
+  font-family:'Exo 2',sans-serif; transition:background .2s;
+  text-decoration:none;
+}
+.back-btn:hover{background:rgba(255,255,255,.12);color:#fff;}
+
+/* STATS BAR */
+.stats-bar {
+  display:flex; gap:12px; flex-wrap:wrap;
+  padding:20px 28px 10px;
+}
+.stat-card {
+  flex:1; min-width:120px;
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:14px; padding:16px;
+  text-align:center;
+}
+.stat-num {
+  font-family:'Orbitron',sans-serif; font-size:2rem;
+  font-weight:900;
+}
+.stat-label { font-size:.78rem; color:#888; margin-top:4px; letter-spacing:1px; }
+.c-total{color:#fff}
+.c-active{color:#10b981}
+.c-idle{color:#f59e0b}
+.c-notstarted{color:#6b7280}
+.c-submitted{color:#a855f7}
+
+/* ROOM GRID */
+.rooms-grid {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:20px; padding:20px 28px;
+}
+@media(max-width:700px){.rooms-grid{grid-template-columns:1fr;}}
+
+.room-card {
+  background:rgba(255,255,255,.04);
+  border:1.5px solid var(--rc);
+  border-radius:18px; padding:22px;
+  transition:transform .2s;
+}
+.room-card:hover{transform:translateY(-3px);}
+.rc-header {
+  display:flex; align-items:center; gap:12px; margin-bottom:16px;
+}
+.rc-icon {
+  width:44px; height:44px; border-radius:12px;
+  background:var(--rg); display:flex; align-items:center;
+  justify-content:center; font-size:1.3rem; flex-shrink:0;
+}
+.rc-title {
+  font-family:'Orbitron',sans-serif; font-size:.95rem;
+  color:var(--rcolor);
+}
+.rc-sub { font-size:.78rem; color:#888; margin-top:2px; }
+
+/* progress */
+.progress-bar {
+  height:6px; background:rgba(255,255,255,.08);
+  border-radius:3px; overflow:hidden; margin-bottom:14px;
+}
+.progress-fill {
+  height:100%; border-radius:3px;
+  background:var(--rg);
+  transition:width .6s ease;
+}
+
+/* student chips */
+.student-chips {
+  display:flex; flex-wrap:wrap; gap:7px; margin-bottom:14px;
+}
+.chip {
+  padding:4px 11px; border-radius:20px; font-size:.75rem;
+  border:1px solid rgba(255,255,255,.15);
+  display:flex; align-items:center; gap:6px;
+  cursor:default;
+}
+.chip-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+.chip-active .chip-dot{background:#10b981}
+.chip-idle .chip-dot{background:#f59e0b}
+.chip-submitted .chip-dot{background:#a855f7}
+.chip-not_started .chip-dot{background:#4b5563}
+
+.rc-footer {
+  display:flex; align-items:center; justify-content:space-between;
+}
+
+/* Activity Info Panel */
+.activity-panel {
+  background:rgba(255,255,255,.06);
+  border-left:3px solid var(--rcolor);
+  padding:10px 14px;
+  margin:14px 0;
+  border-radius:8px;
+  font-size:.8rem;
+}
+.activity-row {
+  display:flex; align-items:center; gap:8px;
+  padding:4px 0;
+}
+.activity-label {
+  color:#888;
+  min-width:100px;
+}
+.activity-value {
+  color:#fff;
+  font-weight:600;
+}
+.activity-icon {
+  font-size:.9rem;
+}
+.typing-list {
+  color:var(--rcolor);
+  font-weight:600;
+}
+
+.status-badge {
+  padding:4px 12px; border-radius:20px; font-size:.75rem; font-weight:700;
+}
+.badge-submitted { background:rgba(168,85,247,.2); color:#c084fc; border:1px solid rgba(168,85,247,.4); }
+.badge-inprogress { background:rgba(16,185,129,.15); color:#4ade80; border:1px solid rgba(16,185,129,.35); }
+.badge-notstarted { background:rgba(107,114,128,.15); color:#9ca3af; border:1px solid rgba(107,114,128,.3); }
+
+.view-btn {
+  padding:7px 18px; border-radius:20px;
+  background:var(--rg); border:none;
+  color:#000; font-weight:700; font-size:.8rem;
+  cursor:pointer; font-family:'Exo 2',sans-serif;
+  transition:opacity .2s;
+}
+.view-btn:hover{opacity:.8;}
+
+/* MODAL */
+.modal-overlay {
+  display:none; position:fixed; inset:0;
+  background:rgba(0,0,0,.75); backdrop-filter:blur(6px);
+  z-index:1000; align-items:center; justify-content:center;
+  padding:20px;
+}
+.modal-overlay.show{display:flex;}
+.modal-box {
+  background:#111827; border-radius:20px;
+  width:100%; max-width:760px; max-height:90vh;
+  display:flex; flex-direction:column;
+  border:1px solid rgba(255,255,255,.12);
+  animation:modalPop .3s ease;
+}
+@keyframes modalPop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+.modal-header {
+  display:flex; align-items:center; gap:12px;
+  padding:18px 22px; border-bottom:1px solid rgba(255,255,255,.08);
+}
+.modal-title {
+  font-family:'Orbitron',sans-serif; font-size:1rem;
+  flex:1;
+}
+.modal-close {
+  background:rgba(255,255,255,.08); border:none; color:#aaa;
+  width:30px; height:30px; border-radius:50%; cursor:pointer;
+  font-size:1rem; transition:background .2s;
+}
+.modal-close:hover{background:rgba(255,255,255,.18);}
+
+.modal-tabs {
+  display:flex; padding:0 22px;
+  border-bottom:1px solid rgba(255,255,255,.07);
+}
+.modal-tab {
+  padding:11px 18px; cursor:pointer;
+  background:none; border:none; color:#666;
+  font-size:.88rem; font-family:'Exo 2',sans-serif;
+  border-bottom:2px solid transparent;
+  transition:color .2s,border-color .2s;
+}
+.modal-tab.active{color:#00f5ff;border-bottom-color:#00f5ff;}
+.modal-tab:hover{color:#ccc;}
+
+.modal-body {
+  flex:1; overflow-y:auto; padding:22px;
+}
+.modal-tab-content{display:none;}
+.modal-tab-content.active{display:block;}
+
+/* modal doc view */
+.doc-field-view {
+  margin-bottom:20px;
+}
+.dfl { font-size:.78rem; color:#888; letter-spacing:1px; text-transform:uppercase; margin-bottom:6px; }
+.dfv {
+  background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08);
+  border-radius:10px; padding:14px; font-size:.88rem; color:#e2e8f0;
+  white-space:pre-wrap; line-height:1.6; min-height:50px;
+}
+.dfv.empty { color:#555; font-style:italic; }
+
+/* chat in modal */
+.modal-chat { display:flex; flex-direction:column; gap:10px; }
+.chat-bubble-m {
+  padding:9px 13px; border-radius:12px; max-width:85%;
+  font-size:.85rem; background:rgba(255,255,255,.06);
+}
+.chat-bubble-m .sndr { font-size:.72rem; color:#888; margin-bottom:3px; }
+
+/* members table */
+.members-table { width:100%; border-collapse:collapse; font-size:.85rem; }
+.members-table th {
+  padding:10px 12px; text-align:left;
+  background:rgba(255,255,255,.05); color:#aaa;
+  font-size:.72rem; letter-spacing:1px; text-transform:uppercase;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.members-table td {
+  padding:10px 12px; border-bottom:1px solid rgba(255,255,255,.05); color:#ccc;
+}
+.status-pill {
+  padding:3px 10px; border-radius:20px; font-size:.72rem; font-weight:700;
+}
+.pill-active{background:rgba(16,185,129,.2);color:#4ade80;}
+.pill-idle{background:rgba(245,158,11,.2);color:#fbbf24;}
+.pill-submitted{background:rgba(168,85,247,.2);color:#c084fc;}
+.pill-not_started{background:rgba(107,114,128,.15);color:#9ca3af;}
+
+/* scrollbar */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-icon">🖥️</div>
+  <div class="topbar-title">TEACHER DASHBOARD</div>
+  <div class="live-dot"></div>
+  <div class="refresh-info" id="refreshInfo">Refreshing…</div>
+  <button class="back-btn" onclick="showDataInfo()" style="margin-left:10px; cursor:pointer;">📊 Data Info</button>
+  <button class="back-btn" onclick="exportCSV()" style="margin-left:5px; cursor:pointer;">📥 Export CSV</button>
+  <button class="back-btn" onclick="manualRefresh()" style="margin-left:5px; cursor:pointer;">🔄 Refresh</button>
+  <a href="index.html" class="back-btn" style="margin-left:auto;">← Back</a>
+</div>
+
+<!-- Stats -->
+<div class="stats-bar">
+  <div class="stat-card"><div class="stat-num c-total" id="st-total">0</div><div class="stat-label">TOTAL STUDENTS</div></div>
+  <div class="stat-card"><div class="stat-num c-active" id="st-active">0</div><div class="stat-label">ACTIVE</div></div>
+  <div class="stat-card"><div class="stat-num c-idle" id="st-idle">0</div><div class="stat-label">IDLE</div></div>
+  <div class="stat-card"><div class="stat-num c-notstarted" id="st-notstarted">0</div><div class="stat-label">NOT STARTED</div></div>
+  <div class="stat-card"><div class="stat-num c-submitted" id="st-submitted">0</div><div class="stat-label">SUBMITTED</div></div>
+</div>
+
+<!-- Room Cards -->
+<div class="rooms-grid" id="roomsGrid"></div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="viewModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Room Detail</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-tabs">
+      <button class="modal-tab active" onclick="switchModalTab('doc',this)">📄 Work Document</button>
+      <button class="modal-tab" onclick="switchModalTab('chat',this)">💬 Discussion</button>
+      <button class="modal-tab" onclick="switchModalTab('members',this)">👥 Members</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-tab-content active" id="mtab-doc"></div>
+      <div class="modal-tab-content" id="mtab-chat"></div>
+      <div class="modal-tab-content" id="mtab-members"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ROOMS = {
+  G1:{ name:"Room 1", icon:"🔬", color:"#00f5ff", colorVar:"rgba(0,245,255,.25)", gradient:"linear-gradient(135deg,#00f5ff,#0099cc)", members:["Budoor","Hala","Mahra"] },
+  G2:{ name:"Room 2", icon:"💡", color:"#a855f7", colorVar:"rgba(168,85,247,.25)", gradient:"linear-gradient(135deg,#a855f7,#7c3aed)", members:["Sirine","Shaikha"] },
+  G3:{ name:"Room 3", icon:"🚀", color:"#f59e0b", colorVar:"rgba(245,158,11,.25)", gradient:"linear-gradient(135deg,#f59e0b,#d97706)", members:["Reem","Maitha"] }
+};
+
+let allSessions = [], allDocs = [], allChats = [];
+
+async function fetchAll() {
+  try {
+    const [sRes, dRes, cRes] = await Promise.all([
+      fetch('tables/room_sessions?limit=500'),
+      fetch('tables/room_documents?limit=50'),
+      fetch('tables/room_chat?limit=500')
+    ]);
+    const sData = await sRes.json();
+    const dData = await dRes.json();
+    const cData = await cRes.json();
+    allSessions = sData.data || [];
+    allDocs = dData.data || [];
+    // Sort chats by created_at ascending
+    allChats = (cData.data || []).sort((a,b)=>(a.created_at||0)-(b.created_at||0));
+  } catch(e){ console.log('Fetch error', e); }
+}
+
+function getStatus(name, roomKey) {
+  // Find the most recent session for this student in this room
+  const sessions = allSessions
+    .filter(s => s.student_name === name && (!roomKey || s.room_id === roomKey))
+    .sort((a,b) => (b.last_active||b.updated_at||0) - (a.last_active||a.updated_at||0));
+  if (!sessions.length) return 'not_started';
+  
+  const latestSession = sessions[0];
+  const status = latestSession.status;
+  
+  // Check if tab is not visible - show as away
+  if (status === 'active' && latestSession.tab_visible === false) {
+    return 'away';
+  }
+  
+  return status;
+}
+function getDoc(roomKey) {
+  return allDocs.find(d => d.room_id === roomKey) || null;
+}
+function docProgress(doc) {
+  if (!doc) return 0;
+  const fields = ['part1_problem','part1_solution','part2_dataset','part3_training','part4_presentation'];
+  const filled = fields.filter(f => doc[f] && doc[f].trim().length > 10).length;
+  return Math.round((filled / fields.length) * 100);
+}
+
+function renderDashboard() {
+  // Stats — recalculate cleanly per student per room
+  let total=0, active=0, idle=0, notStarted=0, submitted=0, away=0, left=0;
+  Object.entries(ROOMS).forEach(([key, r]) => {
+    const doc = getDoc(key);
+    const groupSubmitted = doc && doc.submitted;
+    r.members.forEach(name => {
+      total++;
+      if (groupSubmitted) { submitted++; return; }
+      const st = getStatus(name, key);
+      if (st==='active') active++;
+      else if (st==='idle') idle++;
+      else if (st==='submitted') submitted++;
+      else if (st==='away') away++;
+      else if (st==='left') left++;
+      else notStarted++;
+    });
+  });
+
+  document.getElementById('st-total').textContent = total;
+  document.getElementById('st-active').textContent = active;
+  document.getElementById('st-idle').textContent = idle;
+  document.getElementById('st-notstarted').textContent = notStarted;
+  document.getElementById('st-submitted').textContent = submitted;
+
+  // Room cards
+  const grid = document.getElementById('roomsGrid');
+  grid.innerHTML = '';
+  Object.entries(ROOMS).forEach(([key, room]) => {
+    const doc = getDoc(key);
+    const progress = docProgress(doc);
+    const isSubmitted = doc && doc.submitted;
+    const submittedBy = doc && doc.submitted_by ? doc.submitted_by.split(' ')[0] : null;
+    let someActive = room.members.some(m => getStatus(m,key)==='active');
+    let someIdle = room.members.some(m => getStatus(m,key)==='idle');
+    let allNotStarted = room.members.every(m => getStatus(m,key)==='not_started');
+
+    const card = document.createElement('div');
+    card.className = 'room-card';
+    card.style.setProperty('--rc', room.colorVar);
+    card.style.setProperty('--rcolor', room.color);
+    card.style.setProperty('--rg', room.gradient);
+
+    const chips = room.members.map(name => {
+      const st = isSubmitted ? 'submitted' : getStatus(name, key);
+      const statusMap = {
+        'active': '#10b981',
+        'idle': '#f59e0b',
+        'submitted': '#a855f7',
+        'away': '#f97316',
+        'left': '#ef4444',
+        'not_started': '#4b5563'
+      };
+      const statusColor = statusMap[st] || '#4b5563';
+      const statusEmoji = st === 'away' ? '📱' : st === 'left' ? '🚪' : '';
+      return `<div class="chip chip-${st}" title="${name} - ${st}"><div class="chip-dot" style="background:${statusColor}"></div>${statusEmoji}${name.split(' ')[0]}</div>`;
+    }).join('');
+
+    const badgeClass = isSubmitted ? 'badge-submitted' : (someActive||someIdle ? 'badge-inprogress' : 'badge-notstarted');
+    let badgeText = isSubmitted ? '✅ Submitted' : (someActive ? '🟢 In Progress' : someIdle ? '🟡 Idle' : '⚫ Not Started');
+    if (isSubmitted && submittedBy) {
+      badgeText += ` by ${submittedBy}`;
+    }
+
+    // Get who's currently typing
+    const typingStudents = allSessions
+      .filter(s => s.room_id === key && s.currently_editing)
+      .map(s => {
+        const firstName = s.student_name.split(' ')[0];
+        const fieldLabel = s.currently_editing.replace('_', ' → ');
+        return `${firstName} (${fieldLabel})`;
+      });
+    
+    // Build activity panel
+    let activityPanel = '';
+    if (isSubmitted || typingStudents.length > 0) {
+      const editModeBy = doc && doc.edit_mode_enabled && doc.edit_mode_enabled_by ? doc.edit_mode_enabled_by.split(' ')[0] : null;
+      
+      activityPanel = `<div class="activity-panel" style="border-left-color:${room.color}">`;
+      
+      if (typingStudents.length > 0) {
+        activityPanel += `
+          <div class="activity-row">
+            <span class="activity-icon">✍️</span>
+            <span class="activity-label">Currently Typing:</span>
+            <span class="typing-list">${typingStudents.join(', ')}</span>
+          </div>`;
+      }
+      
+      if (isSubmitted && submittedBy) {
+        const submittedTime = doc.submitted_at ? new Date(doc.submitted_at).toLocaleString([], {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'}) : '';
+        activityPanel += `
+          <div class="activity-row">
+            <span class="activity-icon">✅</span>
+            <span class="activity-label">Submitted by:</span>
+            <span class="activity-value">${submittedBy} ${submittedTime ? `at ${submittedTime}` : ''}</span>
+          </div>`;
+      }
+      
+      if (editModeBy) {
+        activityPanel += `
+          <div class="activity-row">
+            <span class="activity-icon">🔓</span>
+            <span class="activity-label">Edit Mode by:</span>
+            <span class="activity-value">${editModeBy}</span>
+          </div>`;
+      }
+      
+      activityPanel += '</div>';
+    }
+
+    card.innerHTML = `
+      <div class="rc-header">
+        <div class="rc-icon">${room.icon}</div>
+        <div>
+          <div class="rc-title">${room.name}</div>
+          <div class="rc-sub">${key} · ${room.members.length} students</div>
+        </div>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width:${progress}%"></div>
+      </div>
+      <div style="font-size:.72rem;color:#888;margin-bottom:10px;">Document Progress: ${progress}%</div>
+      ${activityPanel}
+      <div class="student-chips">${chips}</div>
+      <div class="rc-footer">
+        <span class="status-badge ${badgeClass}">${badgeText}</span>
+        <button class="view-btn" onclick="openRoom('${key}')">View Room</button>
+      </div>`;
+    grid.appendChild(card);
+  });
+
+  document.getElementById('refreshInfo').textContent = 'Last updated: ' + new Date().toLocaleTimeString();
+}
+
+// ─── MODAL ───
+let currentModalRoom = null;
+
+async function openRoom(key) {
+  currentModalRoom = key;
+  const room = ROOMS[key];
+  document.getElementById('modalTitle').textContent = `${room.icon} ${room.name} — Live View`;
+  document.getElementById('viewModal').classList.add('show');
+  await renderModalDoc(key);
+  await renderModalChat(key);
+  renderModalMembers(key);
+}
+function closeModal() {
+  document.getElementById('viewModal').classList.remove('show');
+}
+function switchModalTab(id, btn) {
+  document.querySelectorAll('.modal-tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.modal-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('mtab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+async function renderModalDoc(key) {
+  const doc = getDoc(key);
+  const fields = [
+    {key:'part1_problem', label:'Part 1 – Problem'},
+    {key:'part1_solution', label:'Part 1 – Solution'},
+    {key:'part2_dataset', label:'Part 2 – Dataset'},
+    {key:'part3_training', label:'Part 3 – Training Notes'},
+    {key:'part4_presentation', label:'Part 4 – Presentation'}
+  ];
+  const container = document.getElementById('mtab-doc');
+  if (!doc) {
+    container.innerHTML = '<p style="color:#555;font-style:italic;padding:20px">No work submitted yet for this room.</p>';
+    return;
+  }
+  
+  // Get typing indicators
+  const typingMap = {};
+  allSessions.filter(s => s.room_id === key && s.currently_editing).forEach(s => {
+    typingMap[s.currently_editing] = s.student_name.split(' ')[0];
+  });
+  
+  container.innerHTML = fields.map(f => {
+    const typingIndicator = typingMap[f.key] ? `<div style="font-size:.72rem;color:#10b981;margin-top:4px">✍️ ${typingMap[f.key]} is typing...</div>` : '';
+    return `
+    <div class="doc-field-view">
+      <div class="dfl">${f.label}${typingIndicator}</div>
+      <div class="dfv ${!doc[f.key]||!doc[f.key].trim()?'empty':''}">${doc[f.key]||'(empty)'}</div>
+    </div>`;
+  }).join('');
+  
+  // Show submission and edit mode info
+  let infoPanel = '';
+  if (doc.submitted && doc.submitted_by) {
+    const submittedTime = new Date(doc.submitted_at).toLocaleString();
+    infoPanel += `<div style="text-align:center;padding:16px;background:rgba(168,85,247,.15);border-radius:12px;margin-top:16px;border:1px solid rgba(168,85,247,.3)">
+      <div style="color:#a855f7;font-size:.95rem;font-weight:700;margin-bottom:6px">✅ Project Submitted</div>
+      <div style="color:#c084fc;font-size:.82rem">By: ${doc.submitted_by}</div>
+      <div style="color:#888;font-size:.75rem;margin-top:4px">At: ${submittedTime}</div>
+    </div>`;
+  }
+  
+  if (doc.edit_mode_enabled && doc.edit_mode_enabled_by) {
+    infoPanel += `<div style="text-align:center;padding:12px;background:rgba(16,185,129,.15);border-radius:12px;margin-top:12px;border:1px solid rgba(16,185,129,.3)">
+      <div style="color:#10b981;font-size:.85rem">🔓 Edit Mode Enabled by: <strong>${doc.edit_mode_enabled_by.split(' ')[0]}</strong></div>
+    </div>`;
+  }
+  
+  if (infoPanel) {
+    container.innerHTML += infoPanel;
+  }
+}
+
+async function renderModalChat(key) {
+  const msgs = allChats.filter(m => m.room_id === key);
+  const container = document.getElementById('mtab-chat');
+  if (!msgs.length) {
+    container.innerHTML = '<p style="color:#555;font-style:italic;padding:20px">No messages yet in this room.</p>';
+    return;
+  }
+  container.innerHTML = '<div class="modal-chat">' + msgs.map(m => {
+    const ts = m.created_at ? new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}) : '';
+    return `<div class="chat-bubble-m"><div class="sndr">💬 ${escHtml(m.student_name)} <span style="opacity:.5">${ts}</span></div><div>${escHtml(m.message)}</div></div>`;
+  }).join('') + '</div>';
+  // Scroll to bottom
+  setTimeout(()=>{ container.scrollTop = container.scrollHeight; }, 50);
+}
+
+function renderModalMembers(key) {
+  const room = ROOMS[key];
+  const doc = getDoc(key);
+  const isSubmitted = doc && doc.submitted;
+  const container = document.getElementById('mtab-members');
+  const rows = room.members.map(name => {
+    // Get most recent session for this student in this room
+    const sessList = allSessions
+      .filter(s=>s.student_name===name&&s.room_id===key)
+      .sort((a,b)=>(b.last_active||0)-(a.last_active||0));
+    const sess = sessList[0] || null;
+    
+    let status = isSubmitted ? 'submitted' : (sess ? sess.status : 'not_started');
+    
+    // Check tab visibility
+    const tabStatus = sess && sess.tab_visible === false ? '📱 Different Tab' : '';
+    
+    // Check what they're currently editing
+    const currentlyEditing = sess && sess.currently_editing ? sess.currently_editing.replace('_', ' → ') : '';
+    
+    const joined = sess && sess.joined_at ? new Date(Number(sess.joined_at)).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}) : '–';
+    const last = sess && sess.last_active ? new Date(Number(sess.last_active)).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}) : '–';
+    
+    let statusLabel = status.replace('_',' ');
+    if (tabStatus) statusLabel += ` ${tabStatus}`;
+    
+    return `<tr>
+      <td>
+        ${name}
+        ${currentlyEditing ? `<div style="font-size:.72rem;color:#10b981;margin-top:2px">✍️ Typing in ${currentlyEditing}</div>` : ''}
+      </td>
+      <td><span class="status-pill pill-${status}">${statusLabel}</span></td>
+      <td>${joined}</td>
+      <td>${last}</td>
+    </tr>`;
+  }).join('');
+  container.innerHTML = `
+    <table class="members-table">
+      <thead><tr><th>Student</th><th>Status</th><th>Joined</th><th>Last Active</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+function escHtml(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ─── DATA INFO & MANAGEMENT ───
+function showDataInfo() {
+  const now = new Date();
+  let info = '📊 DATABASE INFORMATION\n\n';
+  
+  info += `═══════════════════════════════\n`;
+  info += `SESSIONS (${allSessions.length} records)\n`;
+  info += `═══════════════════════════════\n`;
+  
+  if (allSessions.length === 0) {
+    info += '• No session data found\n';
+  } else {
+    // Group by room
+    const byRoom = {};
+    allSessions.forEach(s => {
+      if (!byRoom[s.room_id]) byRoom[s.room_id] = [];
+      byRoom[s.room_id].push(s);
+    });
+    
+    Object.entries(byRoom).forEach(([room, sessions]) => {
+      info += `\n${room}: ${sessions.length} session(s)\n`;
+      sessions.forEach(s => {
+        const lastActive = s.last_active ? new Date(s.last_active) : null;
+        const age = lastActive ? Math.round((now - lastActive) / 1000 / 60) : '?';
+        info += `  • ${s.student_name}\n`;
+        info += `    Status: ${s.status}\n`;
+        info += `    Last active: ${age} min ago\n`;
+      });
+    });
+  }
+  
+  info += `\n═══════════════════════════════\n`;
+  info += `DOCUMENTS (${allDocs.length} records)\n`;
+  info += `═══════════════════════════════\n`;
+  
+  if (allDocs.length === 0) {
+    info += '• No documents found\n';
+  } else {
+    allDocs.forEach(d => {
+      const submitted = d.submitted ? 'Yes' : 'No';
+      const submittedBy = d.submitted_by || 'N/A';
+      const updated = d.updated_at ? new Date(d.updated_at) : null;
+      const age = updated ? Math.round((now - updated) / 1000 / 60) : '?';
+      
+      info += `\n${d.room_id}:\n`;
+      info += `  Submitted: ${submitted}\n`;
+      if (d.submitted) {
+        info += `  Submitted by: ${submittedBy}\n`;
+      }
+      info += `  Last updated: ${age} min ago\n`;
+    });
+  }
+  
+  info += `\n═══════════════════════════════\n`;
+  info += `CHAT MESSAGES (${allChats.length} records)\n`;
+  info += `═══════════════════════════════\n`;
+  
+  if (allChats.length === 0) {
+    info += '• No chat messages found\n';
+  } else {
+    const byRoom = {};
+    allChats.forEach(m => {
+      if (!byRoom[m.room_id]) byRoom[m.room_id] = 0;
+      byRoom[m.room_id]++;
+    });
+    Object.entries(byRoom).forEach(([room, count]) => {
+      info += `• ${room}: ${count} message(s)\n`;
+    });
+  }
+  
+  info += `\n═══════════════════════════════\n\n`;
+  info += `This data is from previous sessions.\n\n`;
+  info += `The "SUBMITTED" count shows rooms with\n`;
+  info += `submitted documents in the database.\n\n`;
+  info += `If no one is currently using the site,\n`;
+  info += `this is OLD DATA from past sessions.`;
+  
+  alert(info);
+}
+
+// ─── EXPORT CSV ───
+function exportCSV() {
+  let csv = '';
+  
+  // Student Activity CSV
+  csv += 'STUDENT ACTIVITY REPORT\n';
+  csv += `Generated: ${new Date().toLocaleString()}\n\n`;
+  csv += 'Room,Student Name,Status,Tab Visible,Currently Editing,Joined At,Last Active\n';
+  
+  Object.entries(ROOMS).forEach(([roomKey, room]) => {
+    room.members.forEach(name => {
+      const sessions = allSessions.filter(s => s.student_name === name && s.room_id === roomKey);
+      if (sessions.length > 0) {
+        const latest = sessions.sort((a,b) => (b.last_active||0) - (a.last_active||0))[0];
+        const joinedAt = latest.joined_at ? new Date(latest.joined_at).toLocaleString() : 'N/A';
+        const lastActive = latest.last_active ? new Date(latest.last_active).toLocaleString() : 'N/A';
+        const tabVisible = latest.tab_visible ? 'Yes' : 'No';
+        const editing = latest.currently_editing || 'None';
+        csv += `${room.name},${name},${latest.status},${tabVisible},${editing},${joinedAt},${lastActive}\n`;
+      } else {
+        csv += `${room.name},${name},Not Started,N/A,N/A,N/A,N/A\n`;
+      }
+    });
+  });
+  
+  // Document Progress CSV
+  csv += '\n\nDOCUMENT PROGRESS\n';
+  csv += 'Room,Submitted,Submitted By,Submitted At,Progress %,Edit Mode\n';
+  
+  Object.entries(ROOMS).forEach(([roomKey, room]) => {
+    const doc = getDoc(roomKey);
+    if (doc) {
+      const submitted = doc.submitted ? 'Yes' : 'No';
+      const submittedBy = doc.submitted_by || 'N/A';
+      const submittedAt = doc.submitted_at ? new Date(doc.submitted_at).toLocaleString() : 'N/A';
+      const progress = docProgress(doc);
+      const editMode = doc.edit_mode_enabled ? `Yes (by ${doc.edit_mode_enabled_by || 'Unknown'})` : 'No';
+      csv += `${room.name},${submitted},${submittedBy},${submittedAt},${progress}%,${editMode}\n`;
+    } else {
+      csv += `${room.name},No,N/A,N/A,0%,No\n`;
+    }
+  });
+  
+  // Chat Activity CSV
+  csv += '\n\nCHAT ACTIVITY\n';
+  csv += 'Room,Student Name,Message,Sent At\n';
+  
+  allChats.forEach(chat => {
+    const room = ROOMS[chat.room_id];
+    const roomName = room ? room.name : chat.room_id;
+    const sentAt = chat.sent_at ? new Date(chat.sent_at).toLocaleString() : 'N/A';
+    const message = (chat.message || '').replace(/"/g, '""'); // Escape quotes
+    csv += `${roomName},${chat.student_name},"${message}",${sentAt}\n`;
+  });
+  
+  // Download CSV
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  const url = URL.createObjectURL(blob);
+  link.setAttribute('href', url);
+  link.setAttribute('download', `isteam_report_${Date.now()}.csv`);
+  link.style.visibility = 'hidden';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  
+  alert('✅ CSV report exported successfully!');
+}
+
+// ─── MANUAL REFRESH ───
+async function manualRefresh() {
+  document.getElementById('refreshInfo').textContent = 'Refreshing...';
+  await refresh();
+  document.getElementById('refreshInfo').textContent = 'Last refreshed: ' + new Date().toLocaleTimeString();
+  
+  // Visual feedback
+  const btn = event.target;
+  const originalText = btn.textContent;
+  btn.textContent = '✅ Refreshed!';
+  btn.style.background = 'rgba(16,185,129,.2)';
+  setTimeout(() => {
+    btn.textContent = originalText;
+    btn.style.background = '';
+  }, 1500);
+}
+
+// ─── REFRESH LOOP ───
+async function refresh() {
+  await fetchAll();
+  renderDashboard();
+  if (document.getElementById('viewModal').classList.contains('show') && currentModalRoom) {
+    await renderModalDoc(currentModalRoom);
+    await renderModalChat(currentModalRoom);
+    renderModalMembers(currentModalRoom);
+  }
+}
+
+refresh();
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>
